@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 id="page-title" class="mb-2 page-title" style="margin-top: -15px; margin-left: 0;">📋 System Audit Logs</h3>
+    </div>
+
+    <div class="audit-key-container shadow-sm mb-4">
+        <h6 class="mb-3 fw-bold text-muted text-uppercase small">Event Legend</h6>
+        <div class="d-flex flex-wrap gap-4">
+            <div class="audit-key-item" title="Delete User / Reset Scans / Delete Scans / Stop Scans">
+                <div class="audit-color-box" style="background-color: #ffdae0;"></div>
+                <span>Critical</span>
+            </div>
+            <div class="audit-key-item" title="Add User / User Logout">
+                <div class="audit-color-box" style="background-color: #fff9c4;"></div>
+                <span>User Management</span>
+            </div>
+            <div class="audit-key-item" title="Promote / Demote User">
+                <div class="audit-color-box" style="background-color: #e3f2fd;"></div>
+                <span>Role Changes</span>
+            </div>
+            <div class="audit-key-item" title="User Login / Start Scan / Register User">
+                <div class="audit-color-box" style="background-color: #e8f5e9;"></div>
+                <span>Routines</span>
+            </div>
+            <div class="audit-key-item" title="Export DATA / JSON / CSV">
+                <div class="audit-color-box" style="background-color: #e9c4ff;"></div>
+                <span>Exports</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+        
+        <form action="{{ url_for('admin.clear_all_logs_route') }}" method="POST"
+			  onsubmit="return confirm('WARNING: This will permanently delete all audit history. Proceed?');">
+
+			<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+			<button type="submit" class="btn btn-outline-danger btn-sm">
+				<i class="ai-trash-can me-1"></i>Clear History
+			</button>
+		</form>
+
+
+        <div class="d-flex align-items-center gap-2">
+            <form method="GET" action="{{ url_for('admin.audit_logs') }}" class="d-flex align-items-center gap-2">
+                <label for="filter" class="fw-bold small">Filter:</label>
+                <select name="filter" id="filter" onchange="this.form.submit()" class="form-select form-select-sm" style="width: auto;">
+                    <option value="">-- All Events --</option>
+                    <option value="SCANS" {% if current_filter == 'SCANS' %}selected{% endif %}>Scans & Clears</option>
+                    <option value="USERS" {% if current_filter == 'USERS' %}selected{% endif %}>User Management</option>
+                    <option value="SESSIONS" {% if current_filter == 'SESSIONS' %}selected{% endif %}>Logins/Logouts</option>
+                    <option value="EXPORTS" {% if current_filter == 'EXPORTS' %}selected{% endif %}>Exports</option>
+                </select>
+            </form>
+            
+            {% if current_filter %}
+                <a href="{{ url_for('admin.audit_logs') }}" class="text-danger small text-decoration-none">
+                    <i class="ai-cross me-1"></i>Clear
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0" style="padding: 1rem;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered mb-0 align-middle">
+                    <thead class="audit-table-head">
+                        <tr style="text-align: center;">
+                            <th style="width: 20%;">Time</th>
+                            <th style="width: 15%;">User</th>
+                            <th style="width: 20%;">Action</th>
+                            <th style="width: 45%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody style="text-align: center;">
+                        {% for log in logs %}
+                        <tr>
+                            <td style="background-color: {{ get_color(log.action) }};" class="text-muted small">{{ log.timestamp }}</td>
+                            <td style="background-color: {{ get_color(log.action) }};" class="fw-bold">{{ log.user }}</td>
+                            <td style="background-color: {{ get_color(log.action) }};" class="audit-action-cell">{{ log.action }}</td>
+                            <td style="background-color: {{ get_color(log.action) }};" class="small">{{ log.details or "-" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if not logs %}
+        <div class="alert alert-light text-center mt-4 border">
+            <i class="ai-info-fill me-2 text-muted"></i>No audit activity found for this category.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

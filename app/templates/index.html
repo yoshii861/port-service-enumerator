@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block page_title %}Web UX/UI Port Scanner Tool{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card shadow mb-4">
+        <div class="card-body p-4">
+            <form id="scanForm">
+                <div class="mb-4">
+                    <label for="ip" class="form-label fw-bold">IP Address</label>
+                    <!-- Step 4.8: autocomplete="off" — custom field, browser autofill not appropriate (WCAG 1.3.5) -->
+                    <input type="text" class="form-control" name="ip" id="ip"
+                           placeholder="e.g. 192.168.1.1"
+                           autocomplete="off"
+                           required>
+                </div>
+
+                <!-- Step 4.1: fieldset + legend groups radio buttons semantically (WCAG 1.3.1) -->
+                <fieldset class="mb-4">
+                    <legend class="form-label fw-bold mb-3">Scan Options</legend>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="option" value="quick" id="opt_quick" checked>
+                        <label class="form-check-label" for="opt_quick">Quick Scan <strong>(Top 100 Ports)</strong></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="option" value="popular" id="opt_popular">
+                        <label class="form-check-label" for="opt_popular">Popular Ports <strong>(Top 1000 Ports)</strong></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="option" value="extended" id="opt_extended">
+                        <label class="form-check-label" for="opt_extended">Extended Scan <strong>(Top 2500 Ports)</strong></label>
+                    </div>
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="option" value="full" id="opt_full">
+                        <!-- Bug fix: was for="opt_popular", corrected to for="opt_full" -->
+                        <label class="form-check-label" for="opt_full">Full Scan</label>
+                    </div>
+
+                    <!-- Step 4.2: visually-hidden labels give screen readers context for inline inputs (WCAG 3.3.2) -->
+                    <div class="radio-input-wrapper">
+                        <input class="form-check-input" type="radio" name="option" value="single" id="opt_single" style="margin-top: 0.6rem;">
+                        <label class="form-check-label" for="opt_single" style="margin-left: 10px;">Single Port</label>
+                        <label class="visually-hidden" for="single_port">Port number (1–65535)</label>
+                        <input type="number" class="form-control port-input-inline"
+                               id="single_port" name="single_port"
+                               min="1" max="65535"
+                               style="padding-bottom: inherit;">
+                    </div>
+                    <div class="radio-input-wrapper" style="margin-top: 1rem;">
+                        <input class="form-check-input" type="radio" name="option" value="custom_range" id="opt_range" style="padding-bottom: inherit; margin-top: 0.7rem;">
+                        <label class="form-check-label" for="opt_range" style="margin-left: 10px;">Custom Range</label>
+                        <label class="visually-hidden" for="start_port">Start port number</label>
+                        <input type="number" class="form-control port-input-inline"
+                               id="start_port" name="start_port"
+                               placeholder="Start">
+                        <label class="visually-hidden" for="end_port">End port number</label>
+                        <input type="number" class="form-control port-input-inline"
+                               id="end_port" name="end_port"
+                               placeholder="End">
+                    </div>
+                </fieldset>
+
+                <div class="alert alert-warning mb-3" role="alert">
+                    <strong><u>Usage</u> <u>Notice</u>:</strong> By running this scan you confirm that you have
+                    <strong><u>explicit</u> <u>permission</u></strong> to test this host. Unauthorized scanning is prohibited.
+                </div>
+
+                <div class="form-check" style="margin-top: 2rem; margin-left: 1rem; margin-bottom: 1rem;">
+                    <input class="form-check-input" type="checkbox" id="agreeTerms">
+                    <label class="form-check-label" for="agreeTerms">
+                        I agree to the
+                        <a href="/terms" target="_blank"
+                           aria-label="Terms and Conditions (opens in a new tab)">Terms and Conditions</a>
+                        and confirm I have permission to scan this host.
+                    </label>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-primary" id="startScanBtn" disabled>Start Scan</button>
+                    <button type="button" class="btn btn-outline-danger" id="stopScanBtn" disabled>Stop Scan</button>
+                </div>
+            </form>
+
+            <div id="progress-container" class="mt-4 d-none">
+                <label class="form-label" id="progress-label">Scan Progress:</label>
+                <div class="progress">
+                    <!-- Step 4.3: full ARIA progressbar attributes (WCAG 4.1.2) -->
+                    <div id="progress-bar"
+                         class="progress-bar progress-bar-striped progress-bar-animated"
+                         role="progressbar"
+                         aria-label="Scan progress"
+                         aria-valuenow="0"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         style="width: 0%">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 4.4: aria-live="polite" announces results to screen readers when populated (WCAG 4.1.3) -->
+    <div class="card shadow-sm mb-4 d-none" id="results-card" aria-live="polite" aria-atomic="false">
+        <div class="card-header results-card-header d-flex justify-content-between align-items-center py-3">
+            <div>
+                <h2 class="mb-0">Scan Results for <code id="results-target-ip"></code></h2>
+                <small class="text-muted">A summary of open ports is shown below.</small>
+            </div>
+            <a href="#" id="viewReportBtn"
+               class="btn btn-primary d-none"
+               target="_blank"
+               aria-label="View Full Report (opens in a new tab)">
+                <i class="ai-file-text me-2" aria-hidden="true"></i> View Full Report
+            </a>
+        </div>
+        <div class="card-body p-0">
+            <div id="results" class="table-responsive"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const CSRF_TOKEN = "{{ csrf_token() }}";
+
+function escapeHtml(text) {
+    if (typeof text !== 'string') return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function buildResultsTable(results) {
+    if (!results.length) {
+        return `<div class="alert alert-secondary text-center m-3">No open ports were found on this target.</div>`;
+    }
+
+    let table = `
+        <table class="table table-hover align-middle mb-0">
+            <thead class="results-table-head">
+                <tr>
+                    <th scope="col" class="px-3" style="text-align: center;">Port</th>
+                    <th scope="col" style="text-align: center;">Service</th>
+                    <th scope="col">Version / Banner</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    for (const row of results) {
+        table += `
+            <tr>
+                <td class="px-3" style="text-align: center;"><span class="badge bg-primary rounded-pill fw-normal">${row.port}</span></td>
+                <td style="text-align: center;">${escapeHtml(row.service)}</td>
+                <td><small class="text-muted"><code>${escapeHtml(row.version)}</code></small></td>
+            </tr>
+        `;
+    }
+
+    table += `</tbody></table>`;
+    return table;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const agreeCheckbox = document.getElementById("agreeTerms");
+    const startBtn = document.getElementById("startScanBtn");
+    const userRole = "{{ session.user.role if session.user else 'user' }}";
+
+    if (userRole === "admin") {
+        document.getElementById("agreeTerms").checked = true;
+        document.getElementById("agreeTerms").disabled = true;
+        document.getElementById("startScanBtn").disabled = false;
+    }
+
+    agreeCheckbox.addEventListener("change", () => {
+        startBtn.disabled = !agreeCheckbox.checked;
+    });
+});
+
+const form = document.getElementById("scanForm");
+const resultsCard = document.getElementById("results-card");
+const resultsDiv = document.getElementById("results");
+const stopScanBtn = document.getElementById("stopScanBtn");
+const startScanBtn = document.getElementById("startScanBtn");
+const progressContainer = document.getElementById("progress-container");
+const progressBar = document.getElementById("progress-bar");
+
+let scanToken = null;
+let scanInterval = null;
+let currentTargetIP = null;
+
+function checkProgress() {
+    if (!scanToken) return;
+
+    fetch(`/scan_progress/${scanToken}`)
+        .then(res => {
+            if (!res.ok) throw new Error(`Server responded with status ${res.status}`);
+            return res.json();
+        })
+        .then(progress => {
+            const percent = progress.percent || 0;
+            progressBar.style.width = `${percent}%`;
+            progressBar.innerText = `${percent}%`;
+            // Step 4.3: keep aria-valuenow in sync so screen readers track progress (WCAG 4.1.2)
+            progressBar.setAttribute('aria-valuenow', percent);
+
+            if (progress.status === "complete" || progress.status === "stopped") {
+                clearInterval(scanInterval);
+                scanInterval = null;
+
+                progressContainer.classList.add("d-none");
+                stopScanBtn.disabled = true;
+                startScanBtn.disabled = false;
+
+                if (progress.status === "complete") {
+                    document.getElementById("results-target-ip").textContent = currentTargetIP;
+                    const reportBtn = document.getElementById("viewReportBtn");
+                    reportBtn.href = `/scan/${progress.scan_id}`;
+                    reportBtn.classList.remove('d-none');
+
+                    resultsDiv.innerHTML = buildResultsTable(progress.result || []);
+                } else {
+                    document.getElementById("results-target-ip").textContent = currentTargetIP;
+                    document.getElementById("viewReportBtn").classList.add('d-none');
+                    resultsDiv.innerHTML = `<div class="alert alert-info m-3">Scan was stopped by the user.</div>`;
+                }
+                resultsCard.classList.remove("d-none");
+                resultsCard.scrollIntoView({ behavior: 'smooth' });
+                scanToken = null;
+            }
+        })
+        .catch(err => {
+            console.error("Progress check failed:", err);
+            clearInterval(scanInterval);
+            scanInterval = null;
+            scanToken = null;
+            alert("An error occurred while checking scan progress.");
+            progressContainer.classList.add("d-none");
+            stopScanBtn.disabled = true;
+            startScanBtn.disabled = false;
+        });
+}
+
+form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const ip = form.ip.value.trim();
+    if (!ip) return alert("Please enter a valid IP address.");
+    currentTargetIP = ip;
+
+    const option = form.querySelector('input[name="option"]:checked').value;
+    let scanType = option;
+    let single_ports = null, range_start = null, range_end = null;
+
+    if (option === "single") single_ports = form.single_port.value.trim();
+    if (option === "custom_range") {
+        range_start = form.start_port.value.trim();
+        range_end = form.end_port.value.trim();
+    }
+
+    resultsCard.classList.add("d-none");
+    progressContainer.classList.remove("d-none");
+    progressBar.style.width = "0%";
+    progressBar.innerText = "0%";
+    progressBar.setAttribute('aria-valuenow', 0);
+    resultsDiv.innerHTML = "";
+    stopScanBtn.disabled = false;
+    startScanBtn.disabled = true;
+
+    if (scanInterval) clearInterval(scanInterval);
+
+    const formData = new FormData();
+    formData.append("target_ip", ip);
+    formData.append("scan_type", scanType);
+    if (single_ports) formData.append("single_ports", single_ports);
+    if (range_start && range_end) {
+        formData.append("range_start", range_start);
+        formData.append("range_end", range_end);
+    }
+
+    fetch("/run_scan", { method: "POST", headers: {"X-CSRFToken": CSRF_TOKEN}, body: formData })
+        .then(res => res.json())
+        .then(data => {
+            if (data.scan_token) {
+                scanToken = data.scan_token;
+                scanInterval = setInterval(checkProgress, 1500);
+            } else {
+                throw new Error(data.error || "Server did not provide a scan token.");
+            }
+        })
+        .catch(err => {
+            alert("Failed to start scan: " + err.message);
+            stopScanBtn.disabled = true;
+            startScanBtn.disabled = false;
+            progressContainer.classList.add("d-none");
+        });
+});
+
+stopScanBtn.addEventListener("click", () => {
+    if (!scanToken) return;
+    stopScanBtn.disabled = true;
+    fetch(`/stop_scan/${scanToken}`, { method: "POST", headers: {"X-CSRFToken": CSRF_TOKEN} })
+        .then(res => {
+            if (!res.ok) {
+                alert("Failed to send stop signal to server.");
+                stopScanBtn.disabled = false;
+            }
+        })
+        .catch(() => {
+            alert("Error stopping scan.");
+            stopScanBtn.disabled = false;
+        });
+});
+</script>
+{% endblock %}

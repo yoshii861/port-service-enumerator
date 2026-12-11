@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 style="margin-left: 1rem;">Scan Analytics</h2>
+<p class="text-muted" style="margin-left: 1rem;">Visual insights from system-wide scan data.</p>
+
+<div class="charts-grid">
+
+    <div class="admin-card">
+        <h3>Scans Per Day</h3>
+        <canvas id="scansPerDay"></canvas>
+    </div>
+
+    <div class="admin-card" style="grid-column: 1 / -1;">
+        <h3>Scan Activity by User</h3>
+        <div class="mb-3" style="max-width: 320px;">
+            <label for="userSearchInput" class="form-label small text-muted mb-1">Search for a user</label>
+            <input type="text" id="userSearchInput" class="form-control form-control-sm"
+                   list="userSearchList" placeholder="Type a username…" autocomplete="off"
+                   aria-describedby="userTrendStatus">
+            <datalist id="userSearchList"></datalist>
+        </div>
+        <p id="userTrendStatus" class="text-muted small mb-0">Select a user above to view their scan activity.</p>
+        <canvas id="userScanTrendChart" style="display:none;"></canvas>
+    </div>
+
+    <div class="admin-card">
+        <h3>Top Open Ports</h3>
+        <canvas id="topPorts"></canvas>
+    </div>
+
+    <div class="admin-card">
+        <h3>Risk Distribution</h3>
+        <canvas id="riskChart"></canvas>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const scansPerDay = {
+    labels: {{ scans_per_day | map(attribute='day') | list | tojson }},
+    data: {{ scans_per_day | map(attribute='count') | list | tojson }}
+};
+
+const formattedLabels = scansPerDay.labels.map(dateString => {
+    const date = new Date(dateString);
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0'); // Month is 0-indexed
+    const year = date.getUTCFullYear();
+    return `${day}/${month}/${year}`;
+});
+
+new Chart(document.getElementById("scansPerDay"), {
+    type: "line",
+    data: {
+        labels: formattedLabels,
+        datasets: [{
+            label: "Scans",
+            data: scansPerDay.data
+        }]
+    }
+});
+
+new Chart(document.getElementById("topPorts"), {
+    type: "bar",
+    data: {
+        labels: {{ top_ports | map(attribute='port') | list | tojson }},
+        datasets: [{
+            label: "Occurrences",
+            data: {{ top_ports | map(attribute='count') | list | tojson }}
+        }]
+    }
+});
+
+new Chart(document.getElementById("riskChart"), {
+    type: "pie",
+    data: {
+        labels: {{ risk_counts | map(attribute='risk') | list | tojson }},
+        datasets: [{
+            data: {{ risk_counts | map(attribute='count') | list | tojson }}
+        }]
+    }
+});
+
+/* ============ Scan Activity by User — search + trend chart ============ */
+let userTrendChart = null;
+const userSearchInput = document.getElementById("userSearchInput");
+const userTrendCanvas = document.getElementById("userScanTrendChart");
+const userTrendStatus = document.getElementById("userTrendStatus");
+
+fetch("/admin/scan_user_list")
+    .then(res => res.json())
+    .then(users => {
+        const datalist = document.getElementById("userSearchList");
+        users.forEach(u => {
+            const option = document.createElement("option");
+            option.value = u.username;
+            datalist.appendChild(option);
+        });
+    });
+
+function loadUserTrend(username) {
+    fetch(`/admin/user_scan_trend/${encodeURIComponent(username)}`)
+        .then(res => {
+            if (!res.ok) throw new Error("not found");
+            return res.json();
+        })
+        .then(trend => {
+            const labels = trend.map(d => {
+                const date = new Date(d.day);
+                const day = String(date.getUTCDate()).padStart(2, '0');
+                const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+                return `${day}/${month}`;
+            });
+            const counts = trend.map(d => d.count);
+
+            userTrendStatus.style.display = "none";
+            userTrendCanvas.style.display = "block";
+
+            if (userTrendChart) userTrendChart.destroy();
+            userTrendChart = new Chart(userTrendCanvas, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${username}'s scans`,
+                        data: counts,
+                        borderColor: "#2563eb",
+                        backgroundColor: "rgba(37, 99, 235, 0.15)",
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        })
+        .catch(() => {
+            if (userTrendChart) { userTrendChart.destroy(); userTrendChart = null; }
+            userTrendCanvas.style.display = "none";
+            userTrendStatus.textContent = "No user found with that username.";
+            userTrendStatus.style.display = "block";
+        });
+}
+
+userSearchInput.addEventListener("change", (e) => {
+    const username = e.target.value.trim();
+    if (username) loadUserTrend(username);
+});
+</script>
+
+{% endblock %}

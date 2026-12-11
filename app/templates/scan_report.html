@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block page_title %}Scan Report{% endblock %}
+{% block content %}
+
+<div class="report-container">
+
+    <div class="report-header">
+        <div class="header-main">
+            <p class="text-muted" style="margin-left: 5px;">
+                <strong>Target: </strong>{{ scan.target_ip }}
+            </p>
+        </div>
+
+        <div class="header-actions" style="display:flex; gap:0.75rem; align-items:center;">
+            <a href="{{ url_for('export.export_pdf', scan_id=scan.id) }}"
+               class="secondary-btn small-btn"
+               aria-label="Download this report as a PDF"
+               style="margin-bottom:2rem; height:50px; width:145px; font-weight:700;
+                      display:inline-flex; align-items:center; justify-content:center;
+                      text-decoration:none;">
+                &#128196; Download PDF
+            </a>
+            <button onclick="window.print()" class="secondary-btn small-btn" style="
+                margin-bottom: 2rem;
+                height: 50px;
+                width: 130px;
+                font-weight: 700;"
+                aria-label="Print this report">
+                &#9113; Print Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Scan metadata -->
+    <div class="settings-card">
+        <div class="report-meta">
+            <div class="meta-item">
+                <span><strong>Timestamp: </strong></span>
+                <span>{{ scan.timestamp }}</span>
+            </div>
+
+            <div class="meta-item" style="text-align: right; margin-top: -1.5rem; padding-bottom: 1rem;">
+                <span><strong>Risk Status</strong></span>
+                <span class="risk-badge {{ scan.risk|lower }}">
+                    {{ scan.risk }}
+                </span>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="admin-table">
+                <!-- Step 5.1: visually-hidden caption (WCAG 1.3.1) -->
+                <caption class="visually-hidden">OS fingerprint, detection confidence, and total open port count</caption>
+                <thead>
+                    <tr>
+                        <!-- Step 5.2: scope="col" on every header cell (WCAG 1.3.1) -->
+                        <th scope="col">OS Fingerprint</th>
+                        <th scope="col">Confidence</th>
+                        <th scope="col">Open Ports</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="os-box border rounded">
+                              {% if "windows" in scan.os_fingerprint|lower %}
+                                <i class="fa-brands fa-windows os-icon" role="img" aria-label="Windows"></i>
+                              {% elif "linux" in scan.os_fingerprint|lower %}
+                                <i class="fa-brands fa-linux os-icon" role="img" aria-label="Linux"></i>
+                              {% else %}
+                                <i class="fa-solid fa-network-wired os-icon" role="img" aria-label="Unknown OS"></i>
+                              {% endif %}
+                              <span class="os-text">
+                                {{ scan.os_fingerprint }}
+                              </span>
+                            </div>
+                        </td>
+                        <td>{{ scan.confidence }}%</td>
+                        <td class="center">{{ ports|length }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Expandable detected services -->
+    <div class="settings-card">
+        <h2 style="margin-top: 0px; font-size: 1.25rem;">Detected Services</h2>
+
+        {% if ports %}
+        <div class="table-container">
+            <table class="admin-table">
+                <!-- Step 5.1: caption for services table (WCAG 1.3.1) -->
+                <caption class="visually-hidden">Detected open ports, their services, and educational explanations</caption>
+                <thead>
+                    <tr>
+                        <!-- Step 5.2: scope="col" + aria-label on empty caret column (WCAG 1.3.1) -->
+                        <th scope="col" style="width: 40px;" aria-label="Expand row"></th>
+                        <th scope="col" style="width: 100px;">Port</th>
+                        <th scope="col" style="width: 150px;">Service</th>
+                        <th scope="col">Educational Explanation</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for port in ports %}
+
+                    <!-- Step 5.3: tabindex + role="button" + aria-expanded + onkeydown (WCAG 2.1.1) -->
+                    <tr class="scan-row">
+
+                        <td class="center caret-cell">
+                            <button type="button"
+                                    class="caret-btn"
+                                    aria-expanded="false"
+                                    aria-controls="details-port-{{ loop.index }}"
+                                    aria-label="Show details for port {{ port.port }}"
+                                    onclick="toggleDetails('port-{{ loop.index }}')">
+                                <span id="caret-port-{{ loop.index }}" class="caret-icon" aria-hidden="true">▸</span>
+                            </button>
+                        </td>
+
+                        <td><code>{{ port.port }}</code></td>
+
+                        <td>{{ port.service or "Unknown" }}</td>
+
+                        <td style="color: #555;">
+                            <i class="ai-book-open" style="margin-right:5px; color:#6c757d;" aria-hidden="true"></i>
+                            {{ port.explanation }}
+                        </td>
+
+                    </tr>
+
+                    <tr id="details-port-{{ loop.index }}" class="scan-details" style="display: none;">
+                        <td colspan="4">
+                            <table class="inner-table">
+                                <!-- Step 5.1: caption for inner version table (WCAG 1.3.1) -->
+                                <caption class="visually-hidden">Software version or banner for port {{ port.port }}</caption>
+                                <thead>
+                                    <tr>
+                                        <!-- Step 5.2: scope="col" on inner table header (WCAG 1.3.1) -->
+                                        <th scope="col">Software Version / Banner</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-muted">
+                                            {{ port.version if port.version else "No version banner captured" }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <p class="text-muted">No open ports detected</p>
+        {% endif %}
+    </div>
+
+    <!-- Analysis -->
+    <!-- Step 5.6: unique, descriptive h3 headings replace the duplicate "Security Analysis" (WCAG 1.3.1) -->
+    <div class="analysis" style="display:flex; flex-direction: row; justify-content: space-evenly; margin-top: 2rem; margin-bottom: 3rem;">
+
+        <div class="settings-card analysis-section">
+            <h3 style="margin-top: auto; text-align: center;">Risk Explanation</h3>
+
+            <div class="analysis-grid">
+                <div class="analysis-item highlight" style="margin-bottom: 2rem;">
+                    <h4 style="margin-top: auto;">Explanation</h4>
+                    <ul class="advice-list">
+                        <li>{{ scan.explanation or "No risk explanation was recorded for this scan." }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="settings-card analysis-section" style="width: fit-content; margin-left: 3rem;">
+            <h3 style="margin-top: auto; text-align: center;">Recommended Actions</h3>
+
+            <div class="analysis-grid">
+                <div class="analysis-item highlight">
+                    <h4 style="margin-top: auto;">Recommended Action</h4>
+                    {% if advice_list %}
+                    <ul class="advice-list">
+                        {% for item in advice_list %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>No specific advice provided.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function toggleDetails(id) {
+    const row = document.getElementById("details-" + id);
+    const caret = document.getElementById("caret-" + id);
+    // Step 5.3: find trigger row by aria-controls to keep aria-expanded in sync (WCAG 2.1.1)
+    const triggerRow = document.querySelector(`[aria-controls="details-${id}"]`);
+
+    const expanded = row.style.display === "table-row";
+
+    row.style.display = expanded ? "none" : "table-row";
+    caret.textContent = expanded ? "▸" : "▾";
+
+    if (triggerRow) {
+        triggerRow.setAttribute("aria-expanded", expanded ? "false" : "true");
+    }
+}
+</script>
+
+{% endblock %}

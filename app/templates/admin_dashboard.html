@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="report-header">
+    <div class="header-main">
+        <h2 style="margin-top: 1rem;">Admin Dashboard</h2>
+        <p class="text-muted" style="margin-top: 1rem; margin-bottom: 2rem;">Global system activity and scan logs.</p>
+    </div>
+</div>
+
+<div class="stats-grid" style="margin-bottom: 2rem;">
+
+    <div class="stat-box" style="margin-left: 1rem; margin-right: 1rem;">
+        <span class="stat-label">Total Network Scans</span>
+        <span class="stat-value">{{ total_scans }}</span>
+    </div>
+
+    <a href="/scan_analytics" class="stat-box clickable">
+        <span class="stat-value">📊</span>
+        <span class="stat-label">Scan Analytics</span>
+    </a>
+
+</div>
+
+<div class="admin-card">
+    <h3>System-Wide Scan History</h3>
+
+    <div class="table-container">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>User</th>
+                    <th>Target</th>
+                    <th>OS</th>
+                    <th>Confidence</th>
+                    <th>Timestamp</th>
+                    <th>Open Ports</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for scan in scans %}
+
+                <!-- Main row -->
+                <tr class="scan-row" onclick="toggleAdminDetails('{{ scan.id }}')">
+
+                    <td class="center caret-cell">
+                        <span id="caret-admin-{{ scan.id }}" class="caret-icon">▸</span>
+                    </td>
+
+                    <td><strong>{{ scan.username }}</strong></td>
+
+                    <td><code>{{ scan.target_ip }}</code></td>
+
+					<td>
+						<div class="os-box border rounded">
+							  {% if "windows" in scan.os_fingerprint|lower %}
+								<i class="fa-brands fa-windows os-icon" role="img" aria-label="Windows"></i>
+							  {% elif "linux" in scan.os_fingerprint|lower %}
+								<i class="fa-brands fa-linux os-icon" role="img" aria-label="Linux"></i>
+							  {% else %}
+								<i class="fa-solid fa-network-wired os-icon" role="img" aria-label="Unknown"></i>
+							  {% endif %}
+							  <span class="os-text">
+								{{ scan.os_fingerprint }}
+							  </span>
+						</div>
+					</td>
+
+                    <td>{{ scan.confidence }}%</td>
+
+                    <td class="text-muted" style="font-size: 0.8rem;">
+                        {{ scan.timestamp }}
+                    </td>
+
+                    <td class="center">
+                        {{ scan.open_ports.split(',')|length if scan.open_ports else 0 }}
+                    </td>
+                    
+                    <td class="center">
+                        <button class="icon-btn danger"
+                                onclick="event.stopPropagation(); deleteAdminScan({{ scan.id }})"
+                                title="Delete scan"><i class="ai-trash-can"></i
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- Expandable details row -->
+                <tr id="admin-details-{{ scan.id }}"
+                    class="scan-details"
+                    style="display: none;">
+
+                    <td colspan="8">
+
+                        {% if scan.open_ports %}
+                        <table class="inner-table">
+                            <thead>
+                                <tr>
+                                    <th>Port</th>
+                                    <th>Service</th>
+                                    <th>Version</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% set ports = scan.open_ports.split(',') %}
+                                {% set services = scan.services.split(',') if scan.services else [] %}
+                                {% set versions = scan.versions.split(',') if scan.versions else [] %}
+
+                                {% for i in range(ports|length) %}
+                                <tr>
+                                    <td><code>{{ ports[i] }}</code></td>
+
+                                    <td>
+                                        {{ services[i] if i < services|length else "Unknown" }}
+                                    </td>
+
+                                    <td>
+                                        {{ versions[i] if i < versions|length else "—" }}
+                                    </td>
+									
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        {% else %}
+                            <p class="text-muted">No open ports detected</p>
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const CSRF_TOKEN = "{{ csrf_token() }}";
+
+function toggleAdminDetails(scanId) {
+    const row = document.getElementById("admin-details-" + scanId);
+    const caret = document.getElementById("caret-admin-" + scanId);
+
+    const expanded = row.style.display === "table-row";
+
+    row.style.display = expanded ? "none" : "table-row";
+    caret.textContent = expanded ? "▸" : "▾";
+}
+
+function deleteAdminScan(scanId) {
+    if (!confirm("Permanently delete this scan?")) return;
+
+    fetch(`/admin/delete_scan/${scanId}`, {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token() }}"
+        }
+    })
+    .then(res => {
+        if (res.status === 403) {
+            return res.text().then(html => {
+                document.open();
+                document.write(html);
+                document.close();
+            });
+        }
+        return res.json();
+    })
+    .then(() => location.reload());
+}
+
+
+</script>
+
+
+{% endblock %}

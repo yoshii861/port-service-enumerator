@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}System Security Logs{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>System Security Log Viewer</h2>
+        <a href="{{ url_for('admin.security_logs') }}" class="btn btn-primary">
+            <i class="fas fa-sync-alt"></i> Refresh
+        </a>
+    </div>
+
+    <div class="alert alert-secondary">
+        <p class="mb-0">
+            This page displays raw system-level security events from <code>security_audit.log</code>, such as failed login attempts.
+            This is separate from the main application audit trail. Newest entries are shown first.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <div class="card-header">
+            Log Entries
+        </div>
+        <div class="card-body" style="background-color: #282c34; color: #abb2bf; font-family: 'Courier New', Courier, monospace; font-size: 0.9rem; max-height: 60vh; overflow-y: auto;">
+            {% if logs %}
+                <pre class="mb-0">{% for line in logs %}{{ line.strip() }}<br>{% endfor %}</pre>
+            {% else %}
+                <div class="text-center p-3" style="color: #6c757d;">No security log entries found.</div>
+            {% endif %}
+        </div>
+        <div class="card-footer text-muted">Displaying {{ logs|length }} log entries.</div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-panel">
+        <div class="auth-panel-content">
+            <!-- Step 3.4: aria-hidden on decorative icon (WCAG 1.1.1) -->
+            <i class="fas fa-shield-halved auth-panel-icon" aria-hidden="true"></i>
+            <h2 class="auth-panel-title">Scanner App</h2>
+            <p class="auth-panel-subtitle">Advanced OS &amp; Service Fingerprinting</p>
+            <p class="auth-panel-description">This tool is an educational web application developed for the BSc Cyber Security TM470 final project. It offers a secure and controlled environment for users to learn about network reconnaissance, service enumeration, and ethical security testing methodologies, all in alignment with the NCSC and CYBOK frameworks.</p>
+        </div>
+    </div>
+    <div class="auth-form-wrapper">
+        <div class="auth-form-box">
+            <h1>Welcome Back</h1>
+            <p class="auth-subtitle">Please enter your details to sign in.</p>
+
+            <!-- Step 3.3: role="alert" + aria-live so screen readers announce flash messages (WCAG 4.1.3) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}" role="alert" aria-live="assertive">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="post" class="auth-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="input-group">
+                    <!-- Step 3.1: for/id pairing links label to input (WCAG 3.3.2) -->
+                    <label class="input-label" for="username">Username</label>
+                    <!-- Step 3.2: autocomplete for password managers (WCAG 1.3.5) -->
+                    <input id="username" name="username" type="text"
+                           placeholder="Enter your username"
+                           autocomplete="username"
+                           required>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="password">Password</label>
+                    <input id="password" name="password" type="password"
+                           placeholder="••••••••"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <button type="submit">Sign In</button>
+            </form>
+
+            <a href="/register" class="auth-footer-link">Don't have an account? <strong>Register</strong></a>
+        </div>
+    </div>
+</div>
+{% endblock %}

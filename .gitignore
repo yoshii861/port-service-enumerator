@@ -1,0 +1,32 @@
+# Secrets / config
+.env
+*.env
+instance/
+
+# Excluded project files
+extras/
+
+# Logs — keep the folder, ignore its contents
+logs/*
+!logs/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Testing / cache
+.pytest_cache/
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Backup snapshots
+tests/SETUP/
+app/static/css/BCK.layout.css

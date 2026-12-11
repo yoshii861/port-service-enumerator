@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="error-container">
+    <div class="error-card">
+        <div class="error-code">500</div>
+        <h1>Server Error</h1>
+        <p>
+            Something went wrong on our side.
+            Please try again shortly or contact support.
+        </p>
+
+        <div class="error-actions">
+            <a href="/" class="primary-btn">Return Home</a>
+            <button onclick="window.location.reload()" class="secondary-btn">
+                Retry
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+.error-container {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.error-card {
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 3.5rem 4rem;
+    text-align: center;
+    max-width: 480px;
+    box-shadow: 0 0 35px rgba(0,0,0,0.5);
+}
+
+.error-code {
+    font-size: 5rem;
+    font-weight: 900;
+    color: #ff5555;
+    margin-bottom: 0.5rem;
+}
+
+.error-card h1 {
+    margin-bottom: 1rem;
+}
+
+.error-card p {
+    color: #aaa;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+.error-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+</style>
+
+{% endblock %}

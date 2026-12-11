@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+
+{% block page_title %}Help &amp; User Guide{% endblock %}
+
+{% block content %}
+<div class="help-header">
+    <span class="help-header-icon" style="display:inline-flex;align-items:center;justify-content:center;width:2.8rem;height:2.8rem;border-radius:50%;border:3px solid #ffbf00;color:#ffbf00;font-size:1.8rem;font-weight:700;line-height:1;flex-shrink:0;">?</span>
+    <div>
+        <p>Everything you need to know to get the most out of the Open Port Scanner Tool.</p>
+    </div>
+</div>
+
+<div class="accordion" id="helpAccordion" style="margin-bottom:2rem">
+
+    <!-- ===================== 1. OVERVIEW ===================== -->
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#sec1" aria-expanded="true">
+                <i class="ai ai-info-fill section-icon"></i> Overview — What Is This Tool?
+            </button>
+        </h2>
+        <div id="sec1" class="accordion-collapse collapse show" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>The <strong>Open Port Scanner Tool</strong> is a web-based network security utility that lets you scan a target IP address for open ports, identify running services and their versions, detect the operating system, and assess risk levels — all from your browser.</p>
+                <p>It is designed as an educational platform, aligned with <strong>CYBOK v1.1</strong> and <strong>NCSC Ethical Guidelines</strong>, to help students and security professionals understand what information is publicly visible on a network host.</p>
+                <div class="alert alert-warning mt-3 mb-0">
+                    <strong>Ethical Use Reminder:</strong> Only scan IP addresses you own or have explicit written permission to scan. Unauthorised scanning may be illegal under the Computer Misuse Act 1990 and equivalent laws.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 2. RUNNING A SCAN ===================== -->
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec2" aria-expanded="false">
+                <i class="ai ai-search section-icon"></i> Running Your First Scan
+            </button>
+        </h2>
+        <div id="sec2" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>Follow these steps to run a port scan from the <a href="/">Dashboard</a>:</p>
+                <ol class="step-list">
+                    <li>
+                        <div>
+                            <strong>Enter the target IP address</strong><br>
+                            Type a valid IPv4 address (e.g. <code>192.168.1.1</code>) into the <em>Target IP Address</em> field. The field validates the format before allowing a scan to start.
+                        </div>
+                    </li>
+                    <li>
+                        <div>
+                            <strong>Choose a scan type</strong><br>
+                            Select one of the six scan options using the radio buttons beneath the IP field. See the <em>Scan Types Explained</em> section below for details on each option.
+                        </div>
+                    </li>
+                    <li>
+                        <div>
+                            <strong>Accept the Terms of Use</strong><br>
+                            Tick the <em>I agree to the terms and conditions</em> checkbox to confirm you have permission to scan the target. Admin accounts have this pre-checked.
+                        </div>
+                    </li>
+                    <li>
+                        <div>
+                            <strong>Click <em>Start Scan</em></strong><br>
+                            The button turns active and a progress bar appears. The scan runs in the background — you can watch it update in real time.
+                        </div>
+                    </li>
+                    <li>
+                        <div>
+                            <strong>View the results table</strong><br>
+                            Once complete, a table of open ports appears below the form, showing the <strong>Port</strong>, <strong>Service</strong>, and <strong>Version</strong> for each discovered open port.
+                        </div>
+                    </li>
+                    <li>
+                        <div>
+                            <strong>Open the full report</strong><br>
+                            Click the <em>View Full Report</em> button (or the scan link in <a href="/scan_history">Scan History</a>) to see OS detection, risk analysis, and per-port educational information.
+                        </div>
+                    </li>
+                </ol>
+                <div class="alert alert-info mt-3 mb-0">
+                    <strong>Tip:</strong> You can stop a running scan at any time by clicking <em>Stop Scan</em>. Partial results are still saved and viewable.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 3. SCAN TYPES ===================== -->
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec3" aria-expanded="false">
+                <i class="ai ai-settings-horizontal section-icon"></i> Scan Types Explained
+            </button>
+        </h2>
+        <div id="sec3" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>Six scan modes are available. Choose the one that matches your objective:</p>
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Scan Type</th>
+                                <th>Ports Covered</th>
+                                <th>Best For</th>
+                                <th>Speed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-success">Quick</span></td>
+                                <td>Top 100 common ports</td>
+                                <td>Fast surface-level check for well-known services (HTTP, SSH, FTP, etc.)</td>
+                                <td>Fastest</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary">Popular</span></td>
+                                <td>Top 1,000 ports</td>
+                                <td>General-purpose audit — catches most services in typical deployments</td>
+                                <td>Fast</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-info text-dark">Extended</span></td>
+                                <td>Top 2,500 ports</td>
+                                <td>Thorough audit for less-common or custom service ports</td>
+                                <td>Moderate</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-warning text-dark">Full</span></td>
+                                <td>All 65,535 ports</td>
+                                <td>Complete sweep — use when you need certainty there are no hidden services</td>
+                                <td>Slowest</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-secondary">Single Port</span></td>
+                                <td>1 specific port (you enter it)</td>
+                                <td>Targeted check — e.g. "Is port 8080 open?"</td>
+                                <td>Instant</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-dark">Custom Range</span></td>
+                                <td>Any range you define (e.g. 1–1024)</td>
+                                <td>Flexible — when you know the range you care about</td>
+                                <td>Varies</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info mb-0">
+                    <strong>Tip:</strong> For most learning tasks, <em>Quick</em> or <em>Popular</em> scans give fast, meaningful results without long wait times.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 4. READING RESULTS ===================== -->
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec4" aria-expanded="false">
+                <i class="ai-grid section-icon"></i> Reading Scan Results
+            </button>
+        </h2>
+        <div id="sec4" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>The results table on the Dashboard shows every <strong>open</strong> port discovered during the scan. Each row contains:</p>
+                <ul>
+                    <li><strong>Port</strong> — The TCP port number (e.g. <code>80</code>, <code>443</code>, <code>22</code>).</li>
+                    <li><strong>Service</strong> — The name of the service expected on that port (e.g. <em>HTTP</em>, <em>SSH</em>, <em>FTP</em>). This is derived from standard port assignments.</li>
+                    <li><strong>Version</strong> — The banner or version string returned by the service, if detectable (e.g. <em>Apache/2.4.51</em>). Shows <em>N/A</em> if the service did not respond with version information.</li>
+                </ul>
+                <p>Only <strong>open</strong> ports appear in the table. Closed and filtered ports are not listed — this keeps the output focused on what is actually reachable.</p>
+                <div class="alert alert-info mb-0">
+                    <strong>Next step:</strong> Click <em>View Full Report</em> to see OS detection, risk scoring, and detailed educational information about each port.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 5. SCAN REPORTS ===================== -->
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec5" aria-expanded="false">
+                <i class="ai-book-open section-icon"></i> Understanding Scan Reports
+            </button>
+        </h2>
+        <div id="sec5" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>The full report page for each scan provides richer analysis than the results table. Here is what each section means:</p>
+
+                <h3 class="fw-bold mt-3 h6">OS Fingerprint</h3>
+                <p>The scanner attempts to identify the target's operating system by analysing the <strong>Time-To-Live (TTL)</strong> value in network responses. A <strong>Confidence</strong> score (Low / Medium / High) indicates how reliable the detection is. If the OS cannot be identified, it shows <em>Unknown</em>.</p>
+
+                <h3 class="fw-bold mt-3 h6">Risk Level</h3>
+                <p>Each open port is assigned a risk badge based on the type of service it exposes:</p>
+                <ul>
+                    <li><span class="badge bg-danger">High</span> — Services that are commonly exploited and should not be internet-facing (e.g. Telnet, SMB, RDP).</li>
+                    <li><span class="badge bg-warning text-dark">Medium</span> — Services that may be risky depending on configuration (e.g. FTP, older HTTP).</li>
+                    <li><span class="badge bg-success">Low</span> — Services that are generally considered safe or expected to be public (e.g. HTTPS).</li>
+                </ul>
+                <p>An overall risk summary at the top of the report shows the highest risk level found across all open ports.</p>
+
+                <h3 class="fw-bold mt-3 h6">Knowledge Base</h3>
+                <p>Below the results table, each detected port has an expandable knowledge base entry explaining:</p>
+                <ul>
+                    <li>What the service does and why the port exists</li>
+                    <li>Common security concerns associated with leaving it open</li>
+                    <li>Recommended actions or mitigations</li>
+                </ul>
+                <p>This educational content is sourced from a built-in knowledge base aligned with CYBOK and NCSC guidance.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 6. SCAN HISTORY & EXPORTS ===================== -->
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec6" aria-expanded="false">
+                <i class="ai ai-clock section-icon"></i> Scan History &amp; Exports
+            </button>
+        </h2>
+        <div id="sec6" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>All completed scans are automatically saved to your account. Access them via <a href="/scan_history">Scan History</a> in the sidebar.</p>
+
+                <h3 class="fw-bold mt-3 h6">Viewing Past Scans</h3>
+                <p>The Scan History page lists every scan you have run, sorted by date. Click on a row to expand a summary of the open ports found, or click <em>View Report</em> to open the full scan report.</p>
+
+                <h3 class="fw-bold mt-3 h6">Exporting a Scan</h3>
+                <p>Each scan can be exported in two formats:</p>
+                <ul>
+                    <li><strong>JSON</strong> — Structured data format suitable for programmatic analysis or archiving.</li>
+                    <li><strong>CSV</strong> — Spreadsheet-compatible format for viewing in Excel or similar tools.</li>
+                </ul>
+                <p>Export buttons appear on both the Scan History page and the individual Scan Report page.</p>
+
+                <h3 class="fw-bold mt-3 h6">Deleting Scans</h3>
+                <ul>
+                    <li>Delete a single scan using the <em>Delete</em> button on the Scan History row or the Scan Report page.</li>
+                    <li>Delete all your scans at once using the <em>Clear All Scans</em> button at the top of the Scan History page.</li>
+                </ul>
+                <div class="alert alert-warning mb-0">
+                    <strong>Warning:</strong> Scan deletion is permanent and cannot be undone.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 7. ACCOUNT & SETTINGS ===================== -->
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec7" aria-expanded="false">
+                <i class="ai ai-gear section-icon"></i> Account &amp; Settings
+            </button>
+        </h2>
+        <div id="sec7" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <h3 class="fw-bold h6">Changing Your Username</h3>
+                <p>Go to <a href="/change_username">Profile → Change Username</a>. Your new username must be at least 3 characters and not already taken.</p>
+
+                <h3 class="fw-bold mt-3 h6">Changing Your Password</h3>
+                <p>Go to <a href="/profile_change_password">Profile → Change Password</a>. You must enter your current password to confirm the change. New passwords must be at least 8 characters.</p>
+
+                <h3 class="fw-bold mt-3 h6">Dark Mode</h3>
+                <p>Click <em>Dark Mode / Light Mode</em> in the sidebar to toggle the theme. Your preference is saved in the browser and persists between sessions.</p>
+
+                <h3 class="fw-bold mt-3 h6">Session Timeout</h3>
+                <p>In <a href="/settings">Settings</a>, use the timeout slider to control how long your session stays active when idle (between 5 minutes and 2 hours). After the timeout, you will be automatically logged out.</p>
+
+                <h3 class="fw-bold mt-3 h6">Export Your Data</h3>
+                <p>In <a href="/settings">Settings</a>, click <em>Export My Data</em> to download all your scan history as a JSON file. This satisfies GDPR right-of-access requirements.</p>
+
+                <h3 class="fw-bold mt-3 h6">Delete Your Account</h3>
+                <p>In <a href="/settings">Settings</a>, scroll to the danger zone and click <em>Delete Account</em>. This permanently removes your account and all associated scan data. This action cannot be undone.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 8. ANALYTICS (CyberPro / Admin) ===================== -->
+    {% if role in ['CyberPro', 'admin'] %}
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec8" aria-expanded="false">
+                <i class="ai ai-statistic-up section-icon"></i> Analytics Dashboard
+                <span class="badge bg-info text-dark role-badge">CyberPro / Admin</span>
+            </button>
+        </h2>
+        <div id="sec8" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>The Analytics section provides system-wide insight into scan activity across all users. It is accessible from the <em>Analytics</em> submenu in the sidebar.</p>
+                <ul>
+                    <li><strong><a href="/analytics_dashboard">Dashboard</a></strong> — High-level overview of total scans, OS distribution, and risk trends.</li>
+                    <li><strong><a href="/scan_analytics">Scan Analytics</a></strong> — Interactive charts showing OS breakdown, most frequently discovered open ports, and risk level distribution across all scans.</li>
+                    <li><strong><a href="/behaviour_insights">Behaviour Insights</a></strong> — Per-user scan frequency, action counts, and audit event summaries to help identify unusual activity patterns.</li>
+                    <li><strong><a href="/risk_overview">Risk Overview</a></strong> — Aggregate view of high, medium, and low risk findings across the platform, with a breakdown by port.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ===================== 9. ADMIN PANEL (Admin only) ===================== -->
+    {% if role == 'admin' %}
+    <div class="accordion-item">
+        <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec9" aria-expanded="false">
+                <i class="ai ai-lock-on section-icon"></i> Admin Panel
+                <span class="badge bg-danger role-badge">Admin Only</span>
+            </button>
+        </h2>
+        <div id="sec9" class="accordion-collapse collapse" data-bs-parent="#helpAccordion">
+            <div class="accordion-body">
+                <p>The Admin Panel gives full control over the platform. It is accessible from the <em>Admin Panel</em> submenu in the sidebar.</p>
+                <ul>
+                    <li><strong><a href="/admin_panel">Overview</a></strong> — Summary card showing total scans across all users, with links to the sub-sections.</li>
+                    <li><strong><a href="/dashboard">Admin Dashboard</a></strong> — System-wide scan statistics and global user activity summary.</li>
+                    <li>
+                        <strong><a href="/user_management">User Management</a></strong> — Create, delete, promote, demote, and reset passwords for any user account. Roles available:
+                        <ul class="mt-1">
+                            <li><em>user</em> — Standard access (scanning and own history only).</li>
+                            <li><em>CyberPro</em> — Standard access plus Analytics.</li>
+                            <li><em>admin</em> — Full system access.</li>
+                        </ul>
+                    </li>
+                    <li><strong><a href="/audit_logs">Audit Logs</a></strong> — Filterable log of all significant events (logins, scans, exports, user changes). Filter by SCANS, USERS, SESSIONS, or EXPORTS. Logs can be cleared.</li>
+                    <li><strong><a href="/security_logs">System Security Logs</a></strong> — File-based security event log showing raw entries from the server's security audit log, newest first.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div><!-- end accordion -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

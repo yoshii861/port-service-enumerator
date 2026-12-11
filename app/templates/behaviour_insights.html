@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="report-header">
+        <div class="header-main">
+            <h2 class="page-title mb-2">Admin Behaviour Insights</h2>
+            <p class="text-muted mt-3 mb-4">High-level overview of system usage and audit logs.</p>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <h3>User Scan Activity</h3>
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Total Scans</th>
+                        <th>Avg Confidence</th>
+                        <th>High-Risk Scans</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in scan_stats %}
+                    <tr>
+                        <td><strong>{{ row.username }}</strong></td>
+                        <td>{{ row.scan_count }}</td>
+                        <td>
+                            <div class="confidence-wrapper">
+                                <span>{{ row.avg_confidence | round(1) }}%</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="risk-badge {{ 'high' if row.high_risk_scans > 0 else 'unknown' }}">
+                                {{ row.high_risk_scans }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">No scan data available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <h3>System Audit Summary</h3>
+        <div class="stats-grid">
+            {% for a in audit_stats %}
+            <div class="stat-box">
+                <span class="stat-label">{{ a.action|replace('_', ' ')|title }}</span>
+                <span class="stat-value">{{ a.count }}</span>
+            </div>
+            {% else %}
+            <div class="text-muted">No audit logs recorded yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

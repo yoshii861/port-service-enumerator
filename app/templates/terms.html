@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Responsible Usage & Ethical Scanning Policy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+        --accent-gold: #ffbf00;
+        --dark-blue: #0a0a49;
+        --text-primary: #1e293b;
+        --text-secondary: #64748b;
+        --bg-light: #f8fafc;
+        --border-light: #e2e8f0;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        color: var(--text-primary);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.6;
+        padding: 2rem 1rem;
+    }
+
+    .terms-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .terms-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        padding: 2.5rem;
+        background: var(--dark-blue);
+        color: #fff;
+        border-radius: 12px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 25px rgba(3, 3, 28, 0.2);
+    }
+
+    .terms-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 191, 0, 0.08), transparent 40%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .terms-header h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .terms-header p {
+        font-size: 1rem;
+        color: #cbd5e1;
+        margin: 0.5rem 0 0 0;
+        position: relative;
+        z-index: 1;
+    }
+
+    .terms-content {
+        background-color: #fff;
+        border-radius: 12px;
+        padding: 2.5rem 3rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--border-light);
+    }
+
+    .terms-content h2 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--accent-gold);
+        display: inline-block;
+    }
+
+    .terms-content h2:first-of-type {
+        margin-top: 0;
+    }
+
+    .terms-content p, .terms-content li {
+        color: #475569;
+        font-size: 0.95rem;
+    }
+
+    .terms-content ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .terms-content li {
+        padding-left: 1.75rem;
+        position: relative;
+        margin-bottom: 0.75rem;
+    }
+
+    .terms-content li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: var(--accent-gold);
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    footer {
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border-light);
+        width: 100%;
+    }
+
+    footer a { color: #2563eb; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+        body { padding: 1rem; }
+        .terms-header { padding: 1.5rem; }
+        .terms-header h1 { font-size: 1.75rem; }
+        .terms-content { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="terms-container">
+
+  <a href="/" class="btn btn-outline-secondary btn-sm mb-4">← Back to Port Scanner</a>
+
+  <header class="terms-header">
+      <h1>Responsible Usage & Ethical Scanning Policy</h1>
+      <p>BSc Cyber Security TM470 Final Project</p>
+  </header>
+
+  <main class="terms-content">
+
+      <p>
+        This document outlines the mandatory ethical, legal, and responsible use requirements for the Open Port Scanner application. This tool was developed as a core component of the <strong>BSc Cyber Security TM470 Final Project</strong> and is intended exclusively for academic, educational, and ethical cybersecurity training. Its design and function are aligned with the professional standards set by the <strong>UK's National Cyber Security Centre (NCSC)</strong> and the <strong>Cyber Security Body of Knowledge (CYBOK)</strong> framework to promote responsible security practices.
+      </p>
+      <br>
+
+      <h2>1. Purpose and Intended Use</h2>
+      <ul>
+        <li>This tool is strictly for <strong>educational and research purposes</strong>, designed to demonstrate concepts like network reconnaissance, service enumeration, and vulnerability identification in a controlled, academic context.</li>
+        <li>Users must <strong>only scan hosts and networks they personally own</strong> (e.g., personal labs, virtual machines) or for which they have received <strong>explicit, verifiable, and written authorization</strong> to conduct testing.</li>
+        <li>The application is a learning aid to help users understand how attackers might see a network, thereby improving defensive security posture.</li>
+        <li>Under no circumstances shall this tool be used for malicious activities, unauthorized intrusion, commercial scanning services, or any form of cybercrime.</li>
+      </ul>
+
+      <h2>2. Ethical and Legal Compliance</h2>
+      <ul>
+        <li>Unauthorized scanning of systems is a criminal offense under the <strong>UK Computer Misuse Act 1990</strong>. Users are solely responsible for ensuring their activities are lawful.</li>
+        <li>All usage must adhere to core <strong>ethical hacking principles</strong>: seek authorization before scanning, respect privacy, cause no harm or disruption, and report findings responsibly to the system owner.</li>
+        <li>This tool should ideally be used within <strong>isolated, virtualized, or sandboxed environments</strong> to prevent accidental impact on production networks.</li>
+        <li>Any data obtained during an authorized scan (e.g., open ports, service banners) must be handled with <strong>strict confidentiality</strong>, stored securely, and not disclosed without permission.</li>
+      </ul>
+
+      <h2>3. Alignment with NCSC and CYBOK Domains</h2>
+      <ul>
+        <li><strong>Network Security (CYBOK):</strong> The tool provides practical insight into port-based access controls, firewall rule validation, and the risks of exposed network services.</li>
+        <li><strong>Software & Systems Security (CYBOK):</strong> The project itself is an exercise in secure software development, incorporating input validation, CSRF protection, secure session management, and hashed password storage.</li>
+        <li><strong>Law & Regulation (CYBOK):</strong> This policy directly addresses legal boundaries, such as the Computer Misuse Act, and promotes an understanding of regulatory compliance in cybersecurity operations.</li>
+        <li><strong>Security Operations & Incident Management (CYBOK):</strong> The scanner simulates the initial reconnaissance phase of an attack, providing a safe environment to understand how security incidents can begin.</li>
+      </ul>
+
+      <h2>4. User Responsibilities</h2>
+      <ul>
+        <li>You <strong>must</strong> operate this tool in full compliance with all applicable laws, regulations, and ethical guidelines.</li>
+        <li>You <strong>must not</strong> scan any host, IP address, or network without prior, explicit authorization from the owner.</li>
+        <li>You are responsible for protecting the confidentiality of scan results and must not share them publicly or with unauthorized individuals.</li>
+        <li>If you discover a vulnerability during an authorized scan, you are encouraged to report it responsibly and privately to the system owner.</li>
+        <li>You acknowledge that your activities may be logged for security and administrative oversight, as detailed in the application's audit logging feature.</li>
+      </ul>
+
+      <h2>5. Developer Responsibilities & Tool Limitations</h2>
+      <ul>
+        <li>The application was built using secure coding practices, including CSRF protection, modern password hashing (Scrypt), rate limiting, and secure cookie handling to protect its users.</li>
+        <li>The developer assumes <strong>no liability</strong> for any misuse, unlawful scanning, or damage caused by the user's actions.</li>
+        <li>This tool is not designed for stealth, anonymity, or bypassing advanced security systems (e.g., Intrusion Prevention Systems). Its traffic is easily detectable, reinforcing its role as an educational utility, not a penetration testing weapon.</li>
+      </ul>
+
+      <h2>6. Liability Disclaimer</h2>
+      <p>
+        This application is provided "as-is" for educational purposes without any warranty. The developer is not responsible for any direct or indirect damages, legal consequences, or financial losses resulting from the use or misuse of this software. The user bears full legal, ethical, and financial responsibility for their actions while using this tool.
+      </p>
+
+      <h2>7. Acceptance of Terms</h2>
+      <p>
+        By checking the "I agree" box and using this application, you are entering into a binding agreement and explicitly confirm that you have read, understood, and agree to all the terms laid out in this policy. You acknowledge that:
+      </p>
+      <ul>
+        <li>You have the legal right and explicit permission to scan the target IP address you provide.</li>
+        <li>You will use this tool responsibly, ethically, and in full compliance with the law.</li>
+        <li>You understand that unauthorized scanning is illegal and that you are fully accountable for your actions.</li>
+      </ul>
+      <br>
+
+      <p class="mt-3">
+        Failure to adhere to these terms may result in the termination of your access to this application and, where applicable, reporting to relevant authorities. Continued use of this application signifies your ongoing acceptance of this <strong>Responsible Usage and Ethical Scanning Policy.</strong>
+      </p>
+  </main>
+
+    <footer>
+      © 2025 BSc Cyber Security Final Project – Open University TM470<br>
+      Aligned with
+      <a href="https://www.cybok.org/knowledgebase1_1/" target="_blank">CYBOK v1.1</a> and
+      <a href="https://www.ncsc.gov.uk/section/education-skills/cybok" target="_blank">NCSC Ethical Guidelines</a>.
+    </footer>
+
+</div>
+
+</body>
+</html>

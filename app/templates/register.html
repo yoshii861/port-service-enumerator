@@ -1,0 +1,95 @@
+{% extends "base_auth.html" %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-form-wrapper">
+        <div class="auth-form-box">
+            <h1>Create Account</h1>
+            <p class="auth-subtitle">Get started with your free account today.</p>
+
+            <!-- Step 3.3: role="alert" + aria-live so screen readers announce flash messages (WCAG 4.1.3) -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}" role="alert" aria-live="assertive">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="post" class="auth-form" id="registerForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="input-group">
+                    <!-- Step 3.1: for/id pairing links label to input (WCAG 3.3.2) -->
+                    <label class="input-label" for="username">Username</label>
+                    <!-- Step 3.2: autocomplete for password managers (WCAG 1.3.5) -->
+                    <input id="username" name="username" type="text"
+                           placeholder="Choose a username"
+                           autocomplete="username"
+                           required>
+                </div>
+
+                <div class="input-group">
+                    <label class="input-label" for="password">Password</label>
+                    <input id="password" name="password" type="password"
+                           placeholder="Create a strong password"
+                           autocomplete="new-password"
+                           required>
+
+                    <div id="passwordStrengthContainer" style="display:none;">
+                        <div class="password-strength-track">
+                            <div id="passwordStrengthBarInner" class="password-strength-bar"></div>
+                        </div>
+                        <p id="passwordStrengthLabel" class="password-strength-label"></p>
+                        <ul class="password-requirements" id="passwordRequirements">
+                            <li data-requirement="length"><span class="req-icon" aria-hidden="true"></span>Minimum of 8 characters</li>
+                            <li data-requirement="upper"><span class="req-icon" aria-hidden="true"></span>At least 1 upper case letter</li>
+                            <li data-requirement="number"><span class="req-icon" aria-hidden="true"></span>At least 1 number</li>
+                            <li data-requirement="special"><span class="req-icon" aria-hidden="true"></span>At least 1 special character</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="terms-group">
+                    <input class="form-check-input" type="checkbox" id="termsCheckbox" name="accept_terms">
+                    <!-- Step 3.1: for attribute links this label to the checkbox (WCAG 3.3.2) -->
+                    <label class="terms-label" for="termsCheckbox">
+                        I agree to the
+                        <!-- Step 3.5: aria-label warns about new tab (WCAG 3.2.2) -->
+                        <a href="/terms" target="_blank"
+                           aria-label="Terms and Conditions (opens in a new tab)">Terms &amp; Conditions</a>
+                    </label>
+                </div>
+
+                <button type="submit" id="registerBtn" disabled>Create Account</button>
+            </form>
+
+            <a href="/login" class="auth-footer-link">Already have an account? <strong>Log in</strong></a>
+        </div>
+    </div>
+    <div class="auth-panel auth-panel--register">
+        <div class="auth-panel-content">
+            <!-- Step 3.4: aria-hidden on decorative icon (WCAG 1.1.1) -->
+            <i class="fas fa-shield-halved auth-panel-icon" aria-hidden="true"></i>
+            <h2 class="auth-panel-title">Scanner App</h2>
+            <p class="auth-panel-subtitle">Advanced OS &amp; Service Fingerprinting</p>
+            <p class="auth-panel-description">This tool is an educational web application developed for the BSc Cyber Security TM470 final project. It offers a secure and controlled environment for users to learn about network reconnaissance, service enumeration, and ethical security testing methodologies, all in alignment with the NCSC and CYBOK frameworks.</p>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/password_strength.js') }}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const checkbox = document.getElementById("termsCheckbox");
+        const button = document.getElementById("registerBtn");
+
+        checkbox.addEventListener("change", () => {
+            button.disabled = !checkbox.checked;
+        });
+
+        const passwordInput = document.getElementById("password");
+        passwordInput.addEventListener("input", (e) => updatePasswordStrengthUI(e.target.value));
+    });
+</script>
+{% endblock %}

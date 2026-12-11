@@ -1,0 +1,8 @@
+# Runtime dependencies (direct only; pip installs their sub-dependencies)
+Flask==3.1.2
+Flask-WTF==1.2.2
+Flask-Limiter==3.12
+python-dotenv==1.1.1
+psycopg2-binary==2.9.10
+reportlab==4.2.5
+impacket==0.13.0
